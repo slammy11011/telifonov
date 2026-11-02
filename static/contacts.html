@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакты — Телифонов</title>
+<link rel="icon" href="images/logo.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><img src="images/logo.png" alt="Логотип магазина «Телифонов»: фотография бичехвостого скорпиона (телифона)" width="44" height="44"><span>Телифонов</span></a>
+<nav aria-label="Основное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="product.html">Товар</a></li><li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li><li><a href="contacts.html" aria-current="page">Контакты</a></li><li><a href="profile.html">Профиль</a></li><li id="auth-item"><a class="login" href="#login">Войти</a></li></ul></nav>
+</header>
+<main>
+<h1>Контакты</h1>
+<p class="slogan">Телифонов: выбираем телефон, пока вы звоните по делам.</p>
+<div class="two"><section aria-labelledby="c-title"><h2 id="c-title">Как нас найти</h2>
+<dl class="specs"><dt>Адрес</dt><dd>г. Санкт-Петербург, ул. Примерная, д. 10</dd><dt>Телефон</dt><dd><a href="tel:+78120000000">+7 (812) 000-00-00</a></dd><dt>Почта</dt><dd><a href="mailto:shop@telifonov.example">shop@telifonov.example</a></dd><dt>Режим работы</dt><dd>Ежедневно, 10:00–21:00</dd></dl></section>
+<section aria-labelledby="f-title"><h2 id="f-title">Напишите нам</h2>
+<form class="feedback" id="feedback-form" novalidate>
+<label>Имя<input type="text" name="name" autocomplete="name" aria-describedby="err-name"></label><p class="error" id="err-name" data-error-for="name"></p>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" aria-describedby="err-email"></label><p class="error" id="err-email" data-error-for="email"></p>
+<label>Сообщение<textarea name="message" rows="5" aria-describedby="err-message"></textarea></label><p class="error" id="err-message" data-error-for="message"></p>
+<button class="btn" type="submit">Отправить</button>
+<p id="feedback-status" role="status"></p>
+</form></section></div>
+</main>
+<footer class="site-footer"><p>© 2026 Телифонов. Учебный проект, цены ориентировочные.</p></footer>
+<div class="modal" id="login" role="dialog" aria-labelledby="login-title">
+<form class="modal-box" id="login-form" novalidate>
+<h2 id="login-title">Вход в аккаунт</h2>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" aria-describedby="err-login-email"></label><p class="error" id="err-login-email" data-error-for="email"></p>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" aria-describedby="err-login-password"></label><p class="error" id="err-login-password" data-error-for="password"></p>
+<p class="error" data-error-for="form" role="alert"></p>
+<button class="btn" type="submit">Войти</button>
+<a href="#register">Нет аккаунта? Зарегистрироваться</a>
+<a href="#">Закрыть</a>
+</form>
+</div>
+<div class="modal" id="register" role="dialog" aria-labelledby="register-title">
+<form class="modal-box" id="register-form" novalidate>
+<h2 id="register-title">Регистрация</h2>
+<label>Имя<input type="text" name="name" autocomplete="name" aria-describedby="err-reg-name"></label><p class="error" id="err-reg-name" data-error-for="name"></p>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" aria-describedby="err-reg-email"></label><p class="error" id="err-reg-email" data-error-for="email"></p>
+<label>Пароль (не меньше 8 символов)<input type="password" name="password" autocomplete="new-password" aria-describedby="err-reg-password"></label><p class="error" id="err-reg-password" data-error-for="password"></p>
+<p class="error" data-error-for="form" role="alert"></p>
+<button class="btn" type="submit">Зарегистрироваться</button>
+<a href="#login">Уже есть аккаунт? Войти</a>
+<a href="#">Закрыть</a>
+</form>
+</div>
+</body>
+</html>

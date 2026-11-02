@@ -1,0 +1,83 @@
+/* Телифонов, общий файл стилей */
+:root{--bg:#eef1f4;--ink:#14202b;--accent:#0f5c63;--card:#fff;--line:#c5d0d9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2}
+h1{font-size:1.9rem;margin:0 0 16px}
+h2{font-size:1.4rem}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0b63ce;outline-offset:2px}
+.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:12px 16px;background:var(--accent);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 1.4rem Georgia,serif}
+.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0}
+nav a{display:inline-block;padding:6px 0;color:#fff}
+nav a[aria-current]{border-bottom:2px solid #fff;font-weight:700}
+.login{border:1px solid #fff;border-radius:6px;padding:6px 12px}
+main{max-width:1120px;margin:0 auto;padding:24px 16px}
+.hero{display:grid;gap:20px;align-items:center;background:var(--ink);color:#fff;border-radius:12px;padding:24px;margin-bottom:28px}
+.hero p{max-width:55ch}
+.hero img{border-radius:8px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:2px solid var(--accent);border-radius:8px;padding:8px 16px;font:inherit;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.light{background:#fff;color:var(--ink);border-color:#fff}
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.filters,.summary,.feedback{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px;align-content:start}
+.filters h2,.summary h2{margin:0}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;padding:0}
+label{display:block}
+input,select,textarea{width:100%;min-width:0;font:inherit;color:var(--ink);background:#fff;padding:8px;border:1px solid #6b7b88;border-radius:6px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.range{display:flex;gap:8px}
+.cards,.cart{display:grid;gap:16px;list-style:none;margin:0;padding:0}
+.cards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{height:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:0}
+.card .actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.price{font-weight:700;font-size:1.2rem;margin:0}
+.cart-item{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.cart-item h2{font-size:1.05rem;margin:0}
+.cart-item p{margin:0}
+.cart-item .btn{grid-column:2;justify-self:start}
+.product,.two{display:grid;gap:24px}
+.product img{border-radius:8px}
+.specs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.specs dt{font-weight:700}
+.specs dd{margin:0;overflow-wrap:anywhere}
+.slogan{font:italic 1.2rem Georgia,serif}
+.feedback textarea{resize:vertical}
+.site-footer{background:var(--ink);color:#fff;padding:16px;text-align:center}
+.site-footer p{margin:0}
+.modal{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;place-items:center;padding:16px;background:rgba(20,32,43,.7)}
+.modal:target{display:grid}
+.modal-box{width:100%;max-width:360px;display:grid;gap:12px;background:#fff;border-radius:8px;padding:20px}
+.modal-box h2{margin:0}
+@media(min-width:800px){
+.hero{grid-template-columns:1fr 1fr;padding:32px}
+.layout{grid-template-columns:260px minmax(0,1fr)}
+.cartbox{grid-template-columns:minmax(0,1fr) 280px}
+.product,.two{grid-template-columns:1fr 1fr}
+.cart-item{grid-template-columns:80px minmax(0,1fr) auto auto;align-items:center}
+.cart-item .btn{grid-column:auto}
+}
+
+/* ПР 2: динамические элементы */
+[hidden]{display:none!important}
+.badge{display:inline-block;min-width:1.4em;padding:0 6px;border-radius:99px;background:#fff;color:var(--accent);font-size:.85rem;font-weight:700;text-align:center}
+.error{margin:0;color:#b00020;font-size:.9rem}
+.error:empty{display:none}
+[aria-invalid="true"]{border-color:#b00020}
+.status,.empty{margin:0 0 12px}
+.currency{display:grid;gap:8px;margin:12px 0;justify-items:start}
+.currency p{margin:0}
+
+/* ПР 3: вход, заказы */
+button.login{background:transparent;color:#fff;font:inherit;cursor:pointer}
+.modal-box a{color:var(--accent)}
+.orders{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.order{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.order h3{margin:0 0 8px;font-size:1.05rem}
+.order ul{margin:0 0 8px;padding-left:20px}

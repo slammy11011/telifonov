@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SESSION_DAYS: "7"
+    volumes:
+      - telifonov-data:/data
+
+volumes:
+  telifonov-data:

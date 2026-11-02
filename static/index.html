@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Главная — Телифонов</title>
+<link rel="icon" href="images/logo.png">
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><img src="images/logo.png" alt="Логотип магазина «Телифонов»: фотография бичехвостого скорпиона (телифона)" width="44" height="44"><span>Телифонов</span></a>
+<nav aria-label="Основное меню"><ul><li><a href="index.html" aria-current="page">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="product.html">Товар</a></li><li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li><li><a href="contacts.html">Контакты</a></li><li><a href="profile.html">Профиль</a></li><li id="auth-item"><a class="login" href="#login">Войти</a></li></ul></nav>
+</header>
+<main>
+<section class="hero">
+<div><h1>Телифонов: смартфоны без лишних слов</h1>
+<p>Проверенные модели от бюджетных до флагманов. Отфильтруйте по цене, памяти и размеру экрана и выберите свой телефон.</p>
+<a class="btn light" href="catalog.html">Открыть каталог</a></div>
+<img src="images/hero.jpg" alt="Бичехвостый скорпион (телифон) на песке — талисман магазина" width="600" height="396">
+</section>
+<div class="layout">
+<form class="filters" id="filter-form" aria-label="Фильтры" novalidate>
+<h2>Подбор</h2>
+<label>Поиск по названию<input type="search" name="q" placeholder="Например, Galaxy"></label>
+<label>Производитель<select name="brand"><option value="">Все</option><option value="Apple">Apple</option><option value="Google">Google</option><option value="Honor">Honor</option><option value="Infinix">Infinix</option><option value="Motorola">Motorola</option><option value="Nothing">Nothing</option><option value="Realme">Realme</option><option value="Samsung">Samsung</option><option value="Tecno">Tecno</option><option value="Xiaomi">Xiaomi</option></select></label>
+<fieldset><legend>Цена, ₽</legend><div class="range"><input type="number" name="min" min="0" placeholder="от" aria-label="Цена от" aria-describedby="err-price"><input type="number" name="max" min="0" placeholder="до" aria-label="Цена до" aria-describedby="err-price"></div><p class="error" id="err-price" data-error-for="price"></p></fieldset>
+<fieldset><legend>Память</legend><label><input type="checkbox" name="mem" value="128">128 ГБ</label><label><input type="checkbox" name="mem" value="256">256 ГБ</label></fieldset>
+<fieldset><legend>Оперативная память</legend><label><input type="checkbox" name="ram" value="6">6 ГБ</label><label><input type="checkbox" name="ram" value="8">8 ГБ</label><label><input type="checkbox" name="ram" value="12">12 ГБ</label></fieldset>
+<label>Диагональ экрана<select name="diag"><option value="">Любая</option><option value="s">до 6,3″</option><option value="m">6,3–6,7″</option><option value="l">более 6,7″</option></select></label>
+<label>Сортировка<select name="sort"><option value="price-asc">Сначала дешёвые</option><option value="price-desc">Сначала дорогие</option><option value="name">По названию</option></select></label>
+<button class="btn" type="submit">Показать</button>
+<button class="btn ghost" type="reset">Сбросить</button>
+</form>
+<section aria-labelledby="top-title"><h2 id="top-title">Популярные модели</h2>
+<p class="status" id="catalog-status" role="status"></p>
+<p class="empty" id="empty-message" hidden>По таким условиям ничего не найдено. Измените фильтры или сбросьте их.</p>
+<ul class="cards" data-limit="6"></ul>
+<p><a href="catalog.html">Все модели в каталоге</a></p></section>
+</div>
+</main>
+<footer class="site-footer"><p>© 2026 Телифонов. Учебный проект, цены ориентировочные.</p></footer>
+<div class="modal" id="login" role="dialog" aria-labelledby="login-title">
+<form class="modal-box" id="login-form" novalidate>
+<h2 id="login-title">Вход в аккаунт</h2>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" aria-describedby="err-login-email"></label><p class="error" id="err-login-email" data-error-for="email"></p>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" aria-describedby="err-login-password"></label><p class="error" id="err-login-password" data-error-for="password"></p>
+<p class="error" data-error-for="form" role="alert"></p>
+<button class="btn" type="submit">Войти</button>
+<a href="#register">Нет аккаунта? Зарегистрироваться</a>
+<a href="#">Закрыть</a>
+</form>
+</div>
+<div class="modal" id="register" role="dialog" aria-labelledby="register-title">
+<form class="modal-box" id="register-form" novalidate>
+<h2 id="register-title">Регистрация</h2>
+<label>Имя<input type="text" name="name" autocomplete="name" aria-describedby="err-reg-name"></label><p class="error" id="err-reg-name" data-error-for="name"></p>
+<label>Электронная почта<input type="email" name="email" autocomplete="email" aria-describedby="err-reg-email"></label><p class="error" id="err-reg-email" data-error-for="email"></p>
+<label>Пароль (не меньше 8 символов)<input type="password" name="password" autocomplete="new-password" aria-describedby="err-reg-password"></label><p class="error" id="err-reg-password" data-error-for="password"></p>
+<p class="error" data-error-for="form" role="alert"></p>
+<button class="btn" type="submit">Зарегистрироваться</button>
+<a href="#login">Уже есть аккаунт? Войти</a>
+<a href="#">Закрыть</a>
+</form>
+</div>
+</body>
+</html>
