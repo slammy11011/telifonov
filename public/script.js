@@ -17,6 +17,7 @@ const translations = {
     register: "Регистрация", footer: "© 2026 Телифонов. Учебный проект, цены ориентировочные.",
     loadingCatalog: "Загрузка каталога…", foundModels: "Найдено моделей",
     feedbackNotSent: "Форма демонстрационная: сообщение не отправлено и не сохранено.",
+    currencyFallback: "Не удалось получить актуальные курсы валют. Отображаются ориентировочные значения.",
   },
   en: {
     home: "Home", catalog: "Catalog", product: "Product", cart: "Cart",
@@ -24,6 +25,7 @@ const translations = {
     register: "Registration", footer: "© 2026 Telifonov. Educational project, indicative prices.",
     loadingCatalog: "Loading catalog…", foundModels: "Models found",
     feedbackNotSent: "This is a demo form: your message was not sent or saved.",
+    currencyFallback: "Could not load current exchange rates. Indicative rates are shown.",
   },
   pl: {
     home: "Strona główna", catalog: "Katalog", product: "Produkt", cart: "Koszyk",
@@ -31,6 +33,7 @@ const translations = {
     register: "Rejestracja", footer: "© 2026 Telifonov. Projekt edukacyjny, ceny orientacyjne.",
     loadingCatalog: "Ładowanie katalogu…", foundModels: "Znaleziono modeli",
     feedbackNotSent: "To formularz demonstracyjny: wiadomość nie została wysłana ani zapisana.",
+    currencyFallback: "Nie udało się pobrać aktualnych kursów walut. Wyświetlane są orientacyjne wartości.",
   },
 };
 
@@ -127,6 +130,8 @@ function applyLanguage(language) {
     if (!original) return;
     item.textContent = language === "ru" ? original : (pageTranslations[original]?.[language] || original);
   });
+  const currencyStatus = document.getElementById("currency-status");
+  if (currencyStatus) currencyStatus.textContent = t.currencyFallback;
   const title = document.title;
   if (title.includes(" — Телифонов")) {
     document.title = title.replace(" — Телифонов", language === "ru" ? " — Телифонов" : language === "en" ? " — Telifonov" : " — Telifonow");
@@ -305,6 +310,15 @@ async function loadCurrencyRates() {
     document.dispatchEvent(new Event("language-changed"));
   } catch (error) {
     currencyRates = { RUB: 1, USD: 90, EUR: 100, PLN: 22 };
+    const main = document.querySelector("main");
+    if (main) {
+      const status = document.createElement("p");
+      status.id = "currency-status";
+      status.className = "status";
+      status.setAttribute("role", "status");
+      status.textContent = translations[getLanguage()].currencyFallback;
+      main.prepend(status);
+    }
   }
 }
 
