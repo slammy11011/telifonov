@@ -295,6 +295,7 @@ async function initCartPage() {
   }
 
   async function placeOrder() {
+    if (orderButton.disabled) return;
     if (!getToken()) {
       orderStatus.textContent = "Войдите в аккаунт, чтобы оформить заказ.";
       location.hash = "#login";
@@ -317,16 +318,19 @@ async function initCartPage() {
     }
   }
 
-  list.addEventListener("input", (event) => {
-    if (event.target.matches("input[type=number]")) recalculateCart();
-  });
-  list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-remove]");
-    if (!button) return;
-    button.closest(".cart-item").remove();
-    recalculateCart();
-  });
-  orderButton.addEventListener("click", placeOrder);
+  if (!list.dataset.handlersBound) {
+    list.dataset.handlersBound = "true";
+    list.addEventListener("input", (event) => {
+      if (event.target.matches("input[type=number]")) recalculateCart();
+    });
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove]");
+      if (!button) return;
+      button.closest(".cart-item").remove();
+      recalculateCart();
+    });
+    orderButton.addEventListener("click", placeOrder);
+  }
   loadCart();
 }
 
