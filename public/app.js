@@ -43,7 +43,7 @@ async function apiRequest(path, options = {}) {
   try {
     response = await fetch(path, { ...options, headers });
   } catch (error) {
-    throw new Error("Нет связи с сервером. Проверьте подключение и повторите.");
+    throw new Error(translations[getLanguage()].networkError);
   }
   let data = null;
   try {
@@ -66,7 +66,8 @@ function formatDate(serverDate) {
 }
 
 function formatDiagonal(diagonal) {
-  return `${String(diagonal).replace(".", ",")}″`;
+  const separator = getLanguage() === "en" ? "." : ",";
+  return `${String(diagonal).replace(".", separator)}″`;
 }
 
 /* ---------- Вход, регистрация, выход ---------- */
@@ -134,12 +135,17 @@ function initAuthForm(mode) {
 
 function renderProductCard(product) {
   const name = escapeHtml(product.name);
+  const description = formatMessage("productDescription", {
+    diagonal: formatDiagonal(product.diagonal),
+    ram: product.ram,
+    battery: product.battery,
+  });
   return `<li><article class="card" data-id="${product.id}" data-name="${name}" data-brand="${escapeHtml(product.brand)}" data-price="${product.price}" data-mem="${product.memory}" data-ram="${product.ram}" data-diag="${product.diagonal}">
 <img src="images/${escapeHtml(product.image)}" alt="${name}" width="300" height="300" loading="lazy">
 <h3>${name}</h3>
-<p>Экран ${formatDiagonal(product.diagonal)}, ${product.ram} ГБ ОЗУ, аккумулятор ${product.battery} мА·ч</p>
+<p>${description}</p>
 <p class="price">${formatRub(product.price)}</p>
-<div class="actions"><a class="btn ghost" href="product.html?id=${product.id}">Подробнее</a><button class="btn" type="button" data-add>В корзину</button></div>
+<div class="actions"><a class="btn ghost" href="product.html?id=${product.id}">${translateText("Подробнее")}</a><button class="btn" type="button" data-add>${translateText("В корзину")}</button></div>
 </article></li>`;
 }
 
@@ -147,14 +153,14 @@ async function initProductList() {
   const list = document.querySelector(".cards");
   if (!list) return;
   const status = document.getElementById("catalog-status");
-  status.textContent = "Загрузка каталога…";
+  status.textContent = translations[getLanguage()].loadingCatalog;
   const query = list.dataset.limit ? `?limit=${list.dataset.limit}` : "";
   try {
     const products = await apiRequest(`/api/products${query}`);
     list.innerHTML = products.map(renderProductCard).join("");
     initCatalogFilter();
   } catch (error) {
-    status.textContent = `Не удалось загрузить каталог. ${error.message}`;
+    status.textContent = formatMessage("catalogError", { error: translateText(error.message) });
   }
 }
 
@@ -169,20 +175,22 @@ async function initProductPage() {
   try {
     const product = await apiRequest(`/api/products/${id}`);
     const specs = [
-      ["Производитель", product.brand],
-      ["Диагональ экрана", formatDiagonal(product.diagonal)],
-      ["Оперативная память", `${product.ram} ГБ`],
-      ["Встроенная память", `${product.memory} ГБ`],
-      ["Аккумулятор", `${product.battery} мА·ч`],
-      ["Гарантия", "12 месяцев"],
+      [translateText("Производитель"), product.brand],
+      [translateText("Диагональ экрана"), formatDiagonal(product.diagonal)],
+      [translateText("Оперативная память"), formatMessage("ramValue", { value: product.ram })],
+      [translateText("Встроенная память"), `${product.memory} ${getLanguage() === "ru" ? "ГБ" : "GB"}`],
+      [translateText("Аккумулятор"), formatMessage("batteryValue", { value: product.battery })],
+      [translateText("Гарантия"), translations[getLanguage()].warrantyValue],
     ];
-    document.title = `${product.name} — Телифонов`;
+    const titleElement = document.querySelector("title");
+    titleElement.dataset.i18nOriginal = `${product.name} — Телифонов`;
+    document.title = `${product.name} — ${translations[getLanguage()].brand}`;
     article.dataset.id = product.id;
     const image = document.getElementById("product-image");
     image.src = `images/${product.image}`;
     image.alt = product.name;
     title.textContent = product.name;
-    document.getElementById("product-description").textContent = product.description;
+    document.getElementById("product-description").textContent = translateText(product.description);
     document.getElementById("product-specs").innerHTML = specs
       .map(([label, value]) => `<dt>${label}</dt><dd>${escapeHtml(value)}</dd>`)
       .join("");
@@ -190,8 +198,8 @@ async function initProductPage() {
     price.dataset.priceRub = product.price;
     price.textContent = formatRub(product.price);
   } catch (error) {
-    title.textContent = "Товар не найден";
-    status.textContent = error.message;
+    title.textContent = translateText("Товар не найден");
+    status.textContent = translateText(error.message);
   }
 }
 
@@ -236,8 +244,8 @@ function initCartCounter() {
     cart[id] = Math.min((cart[id] || 0) + 1, MAX_QUANTITY);
     writeCart(cart);
     renderBadge();
-    button.textContent = "Добавлено";
-    setTimeout(() => (button.textContent = "В корзину"), 1500);
+    button.textContent = translateText("Добавлено");
+    setTimeout(() => (button.textContent = translateText("В корзину")), 1500);
   });
   document.addEventListener("cart-changed", renderBadge);
   renderBadge();
@@ -245,8 +253,8 @@ function initCartCounter() {
 
 function renderCartRow(product, quantity) {
   const name = escapeHtml(product.name);
-  return `<li class="cart-item" data-id="${product.id}" data-price="${product.price}"><img src="images/${escapeHtml(product.image)}" alt="${name}" width="80" height="80"><div><h2>${name}</h2><p>${formatRub(product.price)} за штуку</p>
-<label>Количество<input type="number" value="${quantity}" min="1" max="${MAX_QUANTITY}"></label></div><p class="price item-sum"></p><button class="btn ghost" type="button" data-remove>Убрать</button></li>`;
+  return `<li class="cart-item" data-id="${product.id}" data-price="${product.price}"><img src="images/${escapeHtml(product.image)}" alt="${name}" width="80" height="80"><div><h2>${name}</h2><p>${formatMessage("perItem", { price: formatRub(product.price) })}</p>
+<label>${translateText("Количество")}<input type="number" value="${quantity}" min="1" max="${MAX_QUANTITY}"></label></div><p class="price item-sum"></p><button class="btn ghost" type="button" data-remove>${translateText("Убрать")}</button></li>`;
 }
 
 async function initCartPage() {
@@ -256,6 +264,28 @@ async function initCartPage() {
   const orderStatus = document.getElementById("order-status");
   const orderButton = document.getElementById("order-button");
   const emptyItem = document.getElementById("cart-empty");
+
+  function showOrderPrompt() {
+    orderStatus.dataset.loginPrompt = "true";
+    delete orderStatus.dataset.orderId;
+    delete orderStatus.dataset.orderTotalRub;
+    orderStatus.textContent = translations[getLanguage()].orderPrompt;
+    location.hash = "#login";
+  }
+
+  function showOrderConfirmation(orderId, totalRub) {
+    delete orderStatus.dataset.loginPrompt;
+    orderStatus.dataset.orderId = orderId;
+    orderStatus.dataset.orderTotalRub = totalRub;
+    orderStatus.textContent = formatMessage("orderPlaced", {
+      id: orderId,
+      total: formatRub(totalRub),
+    });
+    const profileLink = document.createElement("a");
+    profileLink.href = "profile.html";
+    profileLink.textContent = translations[getLanguage()].orderProfileLink;
+    orderStatus.append(" ", profileLink);
+  }
 
   function recalculateCart() {
     const cart = {};
@@ -278,7 +308,7 @@ async function initCartPage() {
   }
 
   async function loadCart() {
-    status.textContent = "Загрузка корзины…";
+    status.textContent = translations[getLanguage()].loading;
     const cart = readCart();
     try {
       const products = await apiRequest("/api/products");
@@ -289,7 +319,7 @@ async function initCartPage() {
       status.textContent = "";
       recalculateCart();
     } catch (error) {
-      status.textContent = error.message;
+      status.textContent = translateText(error.message);
       orderButton.disabled = true;
     }
   }
@@ -297,8 +327,7 @@ async function initCartPage() {
   async function placeOrder() {
     if (orderButton.disabled) return;
     if (!getToken()) {
-      orderStatus.textContent = "Войдите в аккаунт, чтобы оформить заказ.";
-      location.hash = "#login";
+      showOrderPrompt();
       return;
     }
     const items = Array.from(list.querySelectorAll(".cart-item")).map((row) => ({
@@ -311,9 +340,12 @@ async function initCartPage() {
       writeCart({});
       document.dispatchEvent(new Event("cart-changed"));
       await loadCart();
-      orderStatus.innerHTML = `Заказ №${order.id} оформлен на сумму ${formatRub(order.total)}. Он есть в <a href="profile.html">профиле</a>.`;
+      showOrderConfirmation(order.id, order.total);
     } catch (error) {
-      orderStatus.textContent = error.message;
+      delete orderStatus.dataset.loginPrompt;
+      delete orderStatus.dataset.orderId;
+      delete orderStatus.dataset.orderTotalRub;
+      orderStatus.textContent = translateText(error.message);
       orderButton.disabled = false;
     }
   }
@@ -340,7 +372,15 @@ function renderOrder(order) {
   const lines = order.items
     .map((item) => `<li>${escapeHtml(item.name)}: ${item.quantity} × ${formatRub(item.price)}</li>`)
     .join("");
-  return `<li class="order"><h3>Заказ №${order.id} от ${formatDate(order.created_at)}</h3><ul>${lines}</ul><p class="price">${formatRub(order.total)}</p></li>`;
+  return `<li class="order"><h3>${formatMessage("orderHeading", { id: order.id, date: formatDate(order.created_at) })}</h3><ul>${lines}</ul><p class="price">${formatRub(order.total)}</p></li>`;
+}
+
+function showProfilePrompt(status) {
+  status.textContent = translations[getLanguage()].profilePrompt + " ";
+  const loginLink = document.createElement("a");
+  loginLink.href = "#login";
+  loginLink.textContent = translations[getLanguage()].login;
+  status.append(loginLink);
 }
 
 async function initProfilePage() {
@@ -348,14 +388,13 @@ async function initProfilePage() {
   if (!status) return;
   const info = document.getElementById("profile-info");
   const ordersBox = document.getElementById("profile-orders");
-  const loginPrompt = 'Войдите в аккаунт, чтобы увидеть профиль и заказы: <a href="#login">Войти</a>';
   info.hidden = true;
   ordersBox.hidden = true;
   if (!getToken()) {
-    status.innerHTML = loginPrompt;
+    showProfilePrompt(status);
     return;
   }
-  status.textContent = "Загрузка…";
+  status.textContent = translations[getLanguage()].loading;
   try {
     const [user, orders] = await Promise.all([apiRequest("/api/me"), apiRequest("/api/orders")]);
     document.getElementById("profile-name").textContent = user.name;
@@ -369,9 +408,9 @@ async function initProfilePage() {
     if (error.status === 401) {
       clearToken();
       updateAuthNav();
-      status.innerHTML = loginPrompt;
+      showProfilePrompt(status);
     } else {
-      status.textContent = error.message;
+      status.textContent = translateText(error.message);
     }
   }
 }
@@ -392,6 +431,19 @@ document.addEventListener("language-changed", () => {
     priceOutput.textContent = formatRub(Number(priceOutput.dataset.priceRub));
   }
   if (document.querySelector(".cart")) initCartPage();
+  const orderStatus = document.getElementById("order-status");
+  if (orderStatus && orderStatus.dataset.loginPrompt === "true") {
+    orderStatus.textContent = translations[getLanguage()].orderPrompt;
+  } else if (orderStatus && orderStatus.dataset.orderId) {
+    const orderId = orderStatus.dataset.orderId;
+    const total = Number(orderStatus.dataset.orderTotalRub);
+    orderStatus.textContent = formatMessage("orderPlaced", { id: orderId, total: formatRub(total) });
+    const profileLink = document.createElement("a");
+    profileLink.href = "profile.html";
+    profileLink.textContent = translations[getLanguage()].orderProfileLink;
+    orderStatus.append(" ", profileLink);
+  }
   if (document.querySelector(".cards")) initProductList();
+  if (document.getElementById("product")) initProductPage();
   if (document.getElementById("profile-status")) initProfilePage();
 });
