@@ -16,18 +16,21 @@ const translations = {
     contacts: "Контакты", profile: "Профиль", login: "Войти", logout: "Выйти",
     register: "Регистрация", footer: "© 2026 Телифонов. Учебный проект, цены ориентировочные.",
     loadingCatalog: "Загрузка каталога…", foundModels: "Найдено моделей",
+    feedbackNotSent: "Форма демонстрационная: сообщение не отправлено и не сохранено.",
   },
   en: {
     home: "Home", catalog: "Catalog", product: "Product", cart: "Cart",
     contacts: "Contacts", profile: "Profile", login: "Sign in", logout: "Sign out",
     register: "Registration", footer: "© 2026 Telifonov. Educational project, indicative prices.",
     loadingCatalog: "Loading catalog…", foundModels: "Models found",
+    feedbackNotSent: "This is a demo form: your message was not sent or saved.",
   },
   pl: {
     home: "Strona główna", catalog: "Katalog", product: "Produkt", cart: "Koszyk",
     contacts: "Kontakt", profile: "Profil", login: "Zaloguj się", logout: "Wyloguj się",
     register: "Rejestracja", footer: "© 2026 Telifonov. Projekt edukacyjny, ceny orientacyjne.",
     loadingCatalog: "Ładowanie katalogu…", foundModels: "Znaleziono modeli",
+    feedbackNotSent: "To formularz demonstracyjny: wiadomość nie została wysłana ani zapisana.",
   },
 };
 
@@ -278,7 +281,7 @@ function initFeedbackForm() {
       form.elements[firstInvalid].focus();
       return;
     }
-    status.textContent = `Спасибо, ${values.name}! Данные в порядке. Сохранять сообщения форма начнёт после подключения сервера.`;
+    status.textContent = translations[getLanguage()].feedbackNotSent;
     form.reset();
   });
   keys.forEach((key) => {
