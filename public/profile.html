@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Samsung Galaxy S24 256 ГБ — Телифонов</title>
+<title>Профиль — Телифонов</title>
 <link rel="icon" href="images/logo.png">
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
@@ -12,20 +12,13 @@
 <body>
 <header class="site-header">
 <a class="brand" href="index.html"><img src="images/logo.png" alt="Логотип магазина «Телифонов»: фотография бичехвостого скорпиона (телифона)" width="44" height="44"><span>Телифонов</span></a>
-<nav aria-label="Основное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="product.html" aria-current="page">Товар</a></li><li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li><li><a href="contacts.html">Контакты</a></li><li><a href="profile.html">Профиль</a></li><li id="auth-item"><a class="login" href="#login">Войти</a></li></ul></nav>
+<nav aria-label="Основное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="product.html">Товар</a></li><li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li><li><a href="contacts.html">Контакты</a></li><li><a href="profile.html" aria-current="page">Профиль</a></li><li id="auth-item"><a class="login" href="#login">Войти</a></li><li><label class="language-picker"><span class="sr-only">Язык</span><select id="language-select" aria-label="Язык"><option value="ru">RU</option><option value="en">EN</option><option value="pl">PL</option></select></label></li></ul></nav>
 </header>
 <main>
-<p id="product-status" role="status"></p>
-<article class="product" id="product">
-<img id="product-image" src="images/phone-1.svg" alt="Фото смартфона" width="300" height="300">
-<div><h1 id="product-title">Загрузка товара…</h1>
-<p class="price" id="price-output" data-price-rub="0"></p>
-<div class="currency"><label>Показать цену в<select id="currency-select" disabled><option value="RUB">рублях</option><option value="USD">долларах США</option><option value="EUR">евро</option></select></label>
-<p id="rates-status" role="status"></p><button class="btn ghost" type="button" id="rates-retry" hidden>Повторить загрузку</button></div>
-<p id="product-description"></p>
-<section aria-labelledby="spec-title"><h2 id="spec-title">Характеристики</h2><dl class="specs" id="product-specs"></dl></section>
-<button class="btn" type="button" data-add>В корзину</button> <a class="btn ghost" href="catalog.html">Назад в каталог</a></div>
-</article>
+<h1>Профиль</h1>
+<p id="profile-status" role="status"></p>
+<section id="profile-info" aria-labelledby="info-title" hidden><h2 id="info-title">Мои данные</h2><dl class="specs"><dt>Имя</dt><dd id="profile-name"></dd><dt>Почта</dt><dd id="profile-email"></dd></dl></section>
+<section id="profile-orders" aria-labelledby="orders-title" hidden><h2 id="orders-title">Мои заказы</h2><p id="orders-empty" hidden>Заказов пока нет. <a href="catalog.html">Выбрать телефон</a></p><ul class="orders" id="orders-list"></ul></section>
 </main>
 <footer class="site-footer"><p>© 2026 Телифонов. Учебный проект, цены ориентировочные.</p></footer>
 <div class="modal" id="login" role="dialog" aria-labelledby="login-title">

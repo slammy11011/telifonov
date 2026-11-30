@@ -61,7 +61,8 @@ async function apiRequest(path, options = {}) {
 }
 
 function formatDate(serverDate) {
-  return new Date(serverDate.replace(" ", "T") + "Z").toLocaleString("ru-RU");
+  const config = LANGUAGE_CONFIG[getLanguage()];
+  return new Date(serverDate.replace(" ", "T") + "Z").toLocaleString(config.locale);
 }
 
 function formatDiagonal(diagonal) {
@@ -74,10 +75,10 @@ function updateAuthNav() {
   const item = document.getElementById("auth-item");
   if (!item) return;
   if (getToken()) {
-    item.innerHTML = '<button class="login" type="button" id="logout-button">Выйти</button>';
+    item.innerHTML = `<button class="login" type="button" id="logout-button">${translations[getLanguage()].logout}</button>`;
     item.querySelector("button").addEventListener("click", logout);
   } else {
-    item.innerHTML = '<a class="login" href="#login">Войти</a>';
+    item.innerHTML = `<a class="login" href="#login">${translations[getLanguage()].login}</a>`;
   }
 }
 
@@ -188,7 +189,6 @@ async function initProductPage() {
     const price = document.getElementById("price-output");
     price.dataset.priceRub = product.price;
     price.textContent = formatRub(product.price);
-    initCurrencySwitcher();
   } catch (error) {
     title.textContent = "Товар не найден";
     status.textContent = error.message;
@@ -381,3 +381,13 @@ initProductPage();
 initCartPage();
 initProfilePage();
 document.addEventListener("auth-changed", initProfilePage);
+document.addEventListener("language-changed", () => {
+  updateAuthNav();
+  const priceOutput = document.getElementById("price-output");
+  if (priceOutput && priceOutput.dataset.priceRub) {
+    priceOutput.textContent = formatRub(Number(priceOutput.dataset.priceRub));
+  }
+  if (document.querySelector(".cart")) initCartPage();
+  if (document.querySelector(".cards")) initProductList();
+  if (document.getElementById("profile-status")) initProfilePage();
+});
