@@ -183,7 +183,7 @@ async function initProductPage() {
       [translateText("Гарантия"), translations[getLanguage()].warrantyValue],
     ];
     const titleElement = document.querySelector("title");
-    titleElement.dataset.i18nOriginal = `${product.name} — Телифонов`;
+    titleElement.dataset.i18nOriginal = `${product.name} — Телифон`;
     document.title = `${product.name} — ${translations[getLanguage()].brand}`;
     article.dataset.id = product.id;
     const image = document.getElementById("product-image");

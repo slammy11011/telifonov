@@ -3,23 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Главная — Телифонов</title>
-<link rel="icon" href="images/logo.png">
+<title>Главная — Телифон</title>
+<link rel="icon" href="images/logo.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="site-header">
-<a class="brand" href="index.html"><img src="images/logo.png" alt="Логотип магазина «Телифонов»: фотография бичехвостого скорпиона (телифона)" width="44" height="44"><span>Телифонов</span></a>
+<a class="brand" href="index.html"><img src="images/logo.png" alt="" width="44" height="44"><span>Телифон</span></a>
 <nav aria-label="Основное меню"><ul><li><a href="index.html" aria-current="page">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="product.html">Товар</a></li><li><a href="cart.html">Корзина <span class="badge" id="cart-count" hidden>0</span></a></li><li><a href="contacts.html">Контакты</a></li><li><a href="profile.html">Профиль</a></li><li id="auth-item"><a class="login" href="#login">Войти</a></li><li><label class="language-picker"><span class="sr-only">Язык</span><select id="language-select" aria-label="Язык"><option value="ru">RU</option><option value="en">EN</option><option value="pl">PL</option></select></label></li></ul></nav>
 </header>
 <main>
 <section class="hero">
-<div><h1>Телифонов: смартфоны без лишних слов</h1>
-<p>Проверенные модели от бюджетных до флагманов. Отфильтруйте по цене, памяти и размеру экрана и выберите свой телефон.</p>
-<a class="btn light" href="catalog.html">Открыть каталог</a></div>
-<img src="images/hero.jpg" alt="Бичехвостый скорпион (телифон) на песке — талисман магазина" width="600" height="396">
+<div class="hero-copy">
+<p class="hero-eyebrow">Смартфоны для ваших задач</p>
+<h1>Телифон: смартфоны без сложного выбора</h1>
+<p>Сравните характеристики и подберите смартфон по цене, памяти и размеру экрана.</p>
+<div class="hero-actions"><a class="btn" href="catalog.html">Подобрать смартфон</a><a class="hero-link" href="catalog.html">Смотреть каталог <span aria-hidden="true">→</span></a></div>
+<ul class="hero-features" aria-label="Критерии подбора"><li>По цене</li><li>По памяти</li><li>По диагонали</li></ul>
+</div>
+<div class="hero-visual"><img src="images/phone-1.jpg" alt="Смартфон Apple iPhone 15" width="600" height="450"></div>
 </section>
 <div class="layout">
 <form class="filters" id="filter-form" aria-label="Фильтры" novalidate>
@@ -41,7 +45,7 @@
 <p><a href="catalog.html">Все модели в каталоге</a></p></section>
 </div>
 </main>
-<footer class="site-footer"><p>© 2026 Телифонов. Учебный проект, цены ориентировочные.</p></footer>
+<footer class="site-footer"><p>© 2026 Телифон. Учебный проект, цены ориентировочные.</p></footer>
 <div class="modal" id="login" role="dialog" aria-labelledby="login-title">
 <form class="modal-box" id="login-form" novalidate>
 <h2 id="login-title">Вход в аккаунт</h2>
