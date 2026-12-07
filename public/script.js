@@ -13,11 +13,11 @@ let currencyRates = { RUB: 1, USD: 90, EUR: 100, PLN: 22 };
 const translations = {
   ru: {
     home: "Главная", catalog: "Каталог", product: "Товар", cart: "Корзина",
-    contacts: "Контакты", profile: "Профиль", login: "Войти", logout: "Выйти",
+    contacts: "Контакты", profile: "Профиль", login: "Войти", logout: "Выйти везде",
     brand: "Телифон",
     register: "Регистрация", footer: "© 2026 Телифон. Учебный проект, цены ориентировочные.",
     loadingCatalog: "Загрузка каталога…", foundModels: "Найдено моделей",
-    feedbackNotSent: "Форма демонстрационная: сообщение не отправлено и не сохранено.",
+    contactSent: "Заявка отправлена. Мы свяжемся с вами.",
     currencyFallback: "Не удалось получить актуальные курсы валют. Отображаются ориентировочные значения.",
     loading: "Загрузка…",
     networkError: "Нет связи с сервером. Проверьте подключение и повторите.",
@@ -29,17 +29,26 @@ const translations = {
     orderProfileLink: "Открыть профиль",
     orderHeading: "Заказ №{id} от {date}",
     profilePrompt: "Войдите в аккаунт, чтобы увидеть профиль и заказы.",
+    orderStatusNew: "Новый",
+    orderStatusCancelled: "Отменён",
+    cancelOrder: "Отменить заказ",
+    orderCanceled: "Заказ отменён.",
+    quantityLimit: "В корзине уже максимальное количество этого товара.",
+    productNotFound: "Товар не найден.",
+    passwordChanged: "Пароль изменён. Все активные сессии завершены; войдите снова.",
+    showMore: "Показать ещё",
+    quantityInvalid: "Введите целое количество от 1 до 20.",
     ramValue: "{value} ГБ",
     batteryValue: "{value} мА·ч",
     warrantyValue: "12 месяцев",
   },
   en: {
     home: "Home", catalog: "Catalog", product: "Product", cart: "Cart",
-    contacts: "Contacts", profile: "Profile", login: "Sign in", logout: "Sign out",
+    contacts: "Contacts", profile: "Profile", login: "Sign in", logout: "Sign out everywhere",
     brand: "Telifon",
     register: "Registration", footer: "© 2026 Telifon. Educational project, indicative prices.",
     loadingCatalog: "Loading catalog…", foundModels: "Models found",
-    feedbackNotSent: "This is a demo form: your message was not sent or saved.",
+    contactSent: "Your message has been sent. We will contact you soon.",
     currencyFallback: "Could not load current exchange rates. Indicative rates are shown.",
     loading: "Loading…",
     networkError: "Could not connect to the server. Check your connection and try again.",
@@ -51,17 +60,26 @@ const translations = {
     orderProfileLink: "View profile",
     orderHeading: "Order #{id} from {date}",
     profilePrompt: "Sign in to view your profile and orders.",
+    orderStatusNew: "New",
+    orderStatusCancelled: "Cancelled",
+    cancelOrder: "Cancel order",
+    orderCanceled: "The order has been cancelled.",
+    quantityLimit: "The maximum quantity of this product is already in your cart.",
+    productNotFound: "Product not found.",
+    passwordChanged: "Password changed. All active sessions have ended; sign in again.",
+    showMore: "Show more",
+    quantityInvalid: "Enter a whole quantity from 1 to 20.",
     ramValue: "{value} GB",
     batteryValue: "{value} mAh",
     warrantyValue: "12 months",
   },
   pl: {
     home: "Strona główna", catalog: "Katalog", product: "Produkt", cart: "Koszyk",
-    contacts: "Kontakt", profile: "Profil", login: "Zaloguj się", logout: "Wyloguj się",
+    contacts: "Kontakt", profile: "Profil", login: "Zaloguj się", logout: "Wyloguj ze wszystkich urządzeń",
     brand: "Telifon",
     register: "Rejestracja", footer: "© 2026 Telifon. Projekt edukacyjny, ceny orientacyjne.",
     loadingCatalog: "Ładowanie katalogu…", foundModels: "Znaleziono modeli",
-    feedbackNotSent: "To formularz demonstracyjny: wiadomość nie została wysłana ani zapisana.",
+    contactSent: "Wiadomość została wysłana. Wkrótce się z Tobą skontaktujemy.",
     currencyFallback: "Nie udało się pobrać aktualnych kursów walut. Wyświetlane są orientacyjne wartości.",
     loading: "Ładowanie…",
     networkError: "Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.",
@@ -73,6 +91,15 @@ const translations = {
     orderProfileLink: "Otwórz profil",
     orderHeading: "Zamówienie nr {id} z dnia {date}",
     profilePrompt: "Zaloguj się, aby zobaczyć profil i zamówienia.",
+    orderStatusNew: "Nowe",
+    orderStatusCancelled: "Anulowane",
+    cancelOrder: "Anuluj zamówienie",
+    orderCanceled: "Zamówienie zostało anulowane.",
+    quantityLimit: "W koszyku jest już maksymalna liczba sztuk tego produktu.",
+    productNotFound: "Nie znaleziono produktu.",
+    passwordChanged: "Hasło zostało zmienione. Wszystkie sesje zakończono; zaloguj się ponownie.",
+    showMore: "Pokaż więcej",
+    quantityInvalid: "Wpisz liczbę całkowitą od 1 do 20.",
     ramValue: "{value} GB",
     batteryValue: "{value} mAh",
     warrantyValue: "12 miesięcy",
@@ -105,6 +132,9 @@ const pageTranslations = {
   "Производитель": { en: "Manufacturer", pl: "Producent" },
   "Все": { en: "All", pl: "Wszystkie" },
   "Цена, ₽": { en: "Price, RUB", pl: "Cena, RUB" },
+  "Только избранное": { en: "Favorites only", pl: "Tylko ulubione" },
+  "В избранное": { en: "Add to favorites", pl: "Dodaj do ulubionych" },
+  "Убрать из избранного": { en: "Remove from favorites", pl: "Usuń z ulubionych" },
   "Память": { en: "Storage", pl: "Pamięć" },
   "Оперативная память": { en: "RAM", pl: "Pamięć RAM" },
   "Диагональ экрана": { en: "Screen size", pl: "Przekątna ekranu" },
@@ -114,15 +144,21 @@ const pageTranslations = {
   "Сначала дорогие": { en: "Highest price", pl: "Najdroższe" },
   "По названию": { en: "By name", pl: "Po nazwie" },
   "Показать": { en: "Show", pl: "Pokaż" },
+  "Показать ещё": { en: "Show more", pl: "Pokaż więcej" },
   "Сбросить": { en: "Reset", pl: "Zresetuj" },
   "Подробнее": { en: "Details", pl: "Szczegóły" },
   "В корзину": { en: "Add to cart", pl: "Do koszyka" },
   "Характеристики": { en: "Specifications", pl: "Specyfikacja" },
   "Назад в каталог": { en: "Back to catalog", pl: "Powrót do katalogu" },
   "Итого": { en: "Total", pl: "Razem" },
+  "Адрес доставки": { en: "Delivery address", pl: "Adres dostawy" },
   "Товаров": { en: "Items", pl: "Towary" },
   "Оформить заказ": { en: "Place order", pl: "Złóż zamówienie" },
   "Мои данные": { en: "My details", pl: "Moje dane" },
+  "Смена пароля": { en: "Change password", pl: "Zmiana hasła" },
+  "Новый пароль (не меньше 8 символов)": { en: "New password (at least 8 characters)", pl: "Nowe hasło (co najmniej 8 znaków)" },
+  "Изменить пароль": { en: "Change password", pl: "Zmień hasło" },
+  "Текущий пароль": { en: "Current password", pl: "Obecne hasło" },
   "Имя": { en: "Name", pl: "Imię" },
   "Почта": { en: "Email", pl: "E-mail" },
   "Мои заказы": { en: "My orders", pl: "Moje zamówienia" },
@@ -167,6 +203,10 @@ const pageTranslations = {
   "Выбрать телефон в каталоге": { en: "Browse phones in the catalog", pl: "Wybierz telefon z katalogu" },
   "Товаров:": { en: "Items:", pl: "Produkty:" },
   "Количество": { en: "Quantity", pl: "Liczba sztuk" },
+  "Статус": { en: "Status", pl: "Status" },
+  "Новый": { en: "New", pl: "Nowe" },
+  "Отменён": { en: "Cancelled", pl: "Anulowane" },
+  "Отменить заказ": { en: "Cancel order", pl: "Anuluj zamówienie" },
   "Убрать": { en: "Remove", pl: "Usuń" },
   "Заказов пока нет.": { en: "You have no orders yet.", pl: "Nie masz jeszcze żadnych zamówień." },
   "Выбрать телефон": { en: "Browse phones", pl: "Wybierz telefon" },
@@ -186,6 +226,7 @@ const pageTranslations = {
   "128 ГБ": { en: "128 GB", pl: "128 GB" },
   "256 ГБ": { en: "256 GB", pl: "256 GB" },
   "Цена не может быть отрицательной.": { en: "Price cannot be negative.", pl: "Cena nie może być ujemna." },
+  "Введите корректную цену.": { en: "Enter a valid price.", pl: "Wpisz prawidłową cenę." },
   "Значение «от» не может быть больше значения «до».": {
     en: "The minimum price cannot be greater than the maximum price.",
     pl: "Cena minimalna nie może być wyższa od maksymalnej.",
@@ -202,6 +243,21 @@ const pageTranslations = {
   "Требуется вход в аккаунт.": { en: "Sign in to your account.", pl: "Zaloguj się na swoje konto." },
   "Сессия недействительна. Войдите снова.": { en: "Your session has expired. Sign in again.", pl: "Sesja wygasła. Zaloguj się ponownie." },
   "Товар не найден.": { en: "Product not found.", pl: "Nie znaleziono produktu." },
+  "Заказ не найден.": { en: "Order not found.", pl: "Nie znaleziono zamówienia." },
+  "Отменить можно только новый заказ.": { en: "Only a new order can be cancelled.", pl: "Można anulować tylko nowe zamówienie." },
+  "Количество одного товара должно быть от 1 до 20.": {
+    en: "The quantity of each product must be between 1 and 20.",
+    pl: "Liczba sztuk każdego produktu musi wynosić od 1 do 20.",
+  },
+  "Введите адрес доставки.": { en: "Enter a delivery address.", pl: "Wpisz adres dostawy." },
+  "Введите номер телефона.": { en: "Enter a phone number.", pl: "Wpisz numer telefonu." },
+  "Введите текущий пароль.": { en: "Enter your current password.", pl: "Wpisz obecne hasło." },
+  "Не удалось очистить корзину.": { en: "Could not clear the cart.", pl: "Nie udało się wyczyścić koszyka." },
+  "Не удалось сохранить корзину.": { en: "Could not save the cart.", pl: "Nie udało się zapisać koszyka." },
+  "Не удалось завершить все сессии. Попробуйте ещё раз.": {
+    en: "Could not sign out all sessions. Please try again.",
+    pl: "Nie udało się wylogować ze wszystkich sesji. Spróbuj ponownie.",
+  },
   "Пароль слишком длинный: не больше 72 байт.": { en: "Password is too long: it must not exceed 72 bytes.", pl: "Hasło jest za długie: nie może przekraczać 72 bajtów." },
   "Пользователь с такой почтой уже зарегистрирован.": { en: "An account with this email is already registered.", pl: "Konto z tym adresem e-mail jest już zarejestrowane." },
   "Неверная почта или пароль.": { en: "Incorrect email or password.", pl: "Nieprawidłowy e-mail lub hasło." },
@@ -328,6 +384,20 @@ function formatRub(value) {
 
 function applyLanguage(language) {
   if (!LANGUAGE_CONFIG[language]) return;
+  const previousLanguage = getLanguage();
+  const filterForm = document.getElementById("filter-form");
+  if (filterForm && previousLanguage !== language) {
+    const previousRate = currencyRates[LANGUAGE_CONFIG[previousLanguage].currency];
+    const nextRate = currencyRates[LANGUAGE_CONFIG[language].currency];
+    ["min", "max"].forEach((key) => {
+      const input = filterForm.elements[key];
+      if (input.value === "") return;
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return;
+      const fractionDigits = LANGUAGE_CONFIG[language].currency === "RUB" ? 0 : 2;
+      input.value = (value * previousRate / nextRate).toFixed(fractionDigits);
+    });
+  }
   localStorage.setItem(LANGUAGE_KEY, language);
   document.documentElement.lang = language;
   const t = translations[language];
@@ -364,7 +434,11 @@ function applyLanguage(language) {
   const currencyStatus = document.getElementById("currency-status");
   if (currencyStatus) currencyStatus.textContent = t.currencyFallback;
   const feedbackStatus = document.getElementById("feedback-status");
-  if (feedbackStatus && feedbackStatus.dataset.demoNotice === "true") feedbackStatus.textContent = t.feedbackNotSent;
+  if (feedbackStatus && feedbackStatus.dataset.contactSaved === "true") {
+    feedbackStatus.textContent = t.contactSent;
+  } else if (feedbackStatus && feedbackStatus.dataset.errorOriginal) {
+    feedbackStatus.textContent = translateText(feedbackStatus.dataset.errorOriginal);
+  }
   const titleElement = document.querySelector("title");
   if (titleElement) {
     const original = titleElement.dataset.i18nOriginal || titleElement.textContent;
@@ -401,6 +475,32 @@ function parseOptionalNumber(text) {
   return text === "" ? null : Number(text);
 }
 
+function readFavoriteIds() {
+  try {
+    const ids = JSON.parse(localStorage.getItem("favorites") || "[]");
+    return Array.isArray(ids) ? ids.map(String) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function isFavoriteProduct(id) {
+  return readFavoriteIds().includes(String(id));
+}
+
+function toggleFavoriteProduct(id) {
+  const ids = new Set(readFavoriteIds());
+  const key = String(id);
+  if (ids.has(key)) {
+    ids.delete(key);
+  } else {
+    ids.add(key);
+  }
+  localStorage.setItem("favorites", JSON.stringify([...ids]));
+  document.dispatchEvent(new Event("favorites-changed"));
+  return ids.has(key);
+}
+
 function getDiagonalClass(diagonal) {
   if (diagonal < 6.3) return "s";
   return diagonal <= 6.7 ? "m" : "l";
@@ -417,10 +517,29 @@ function readFilters(form) {
     ram: data.getAll("ram").map(Number),
     diagonal: data.get("diag"),
     sort: data.get("sort"),
+    favoritesOnly: Boolean(data.get("favoritesOnly")),
   };
 }
 
+function updatePriceFilterLabel() {
+  const form = document.getElementById("filter-form");
+  if (!form) return;
+  const currency = LANGUAGE_CONFIG[getLanguage()].currency;
+  const labels = {
+    ru: "Цена, ₽",
+    en: "Price, USD",
+    pl: "Cena, PLN",
+  };
+  const legend = document.getElementById("price-filter-label");
+  if (legend) legend.textContent = labels[getLanguage()];
+  form.elements.min.setAttribute("aria-label", `${translateText("Цена от")} (${currency})`);
+  form.elements.max.setAttribute("aria-label", `${translateText("Цена до")} (${currency})`);
+}
+
 function getPriceError(filters) {
+  if ((filters.min !== null && !Number.isFinite(filters.min)) || (filters.max !== null && !Number.isFinite(filters.max))) {
+    return "Введите корректную цену.";
+  }
   if ((filters.min !== null && filters.min < 0) || (filters.max !== null && filters.max < 0)) {
     return "Цена не может быть отрицательной.";
   }
@@ -432,14 +551,18 @@ function getPriceError(filters) {
 
 function cardMatchesFilters(card, filters) {
   const price = Number(card.dataset.price);
+  const currency = LANGUAGE_CONFIG[getLanguage()].currency;
+  const minRub = filters.min === null ? null : filters.min * currencyRates[currency];
+  const maxRub = filters.max === null ? null : filters.max * currencyRates[currency];
   return (
     card.dataset.name.toLowerCase().includes(filters.query) &&
     (filters.brand === "" || card.dataset.brand === filters.brand) &&
-    (filters.min === null || price >= filters.min) &&
-    (filters.max === null || price <= filters.max) &&
+    (minRub === null || price >= minRub) &&
+    (maxRub === null || price <= maxRub) &&
     (filters.memory.length === 0 || filters.memory.includes(Number(card.dataset.mem))) &&
     (filters.ram.length === 0 || filters.ram.includes(Number(card.dataset.ram))) &&
-    (filters.diagonal === "" || getDiagonalClass(Number(card.dataset.diag)) === filters.diagonal)
+    (filters.diagonal === "" || getDiagonalClass(Number(card.dataset.diag)) === filters.diagonal) &&
+    (!filters.favoritesOnly || isFavoriteProduct(card.dataset.id))
   );
 }
 
@@ -457,7 +580,9 @@ function initCatalogFilter() {
   const list = document.querySelector(".cards");
   const status = document.getElementById("catalog-status");
   const emptyMessage = document.getElementById("empty-message");
+  const moreButton = document.getElementById("catalog-more");
   const priceInputs = [form.elements.min, form.elements.max];
+  let visibleCount = 6;
 
   function applyFilters() {
     const filters = readFilters(form);
@@ -467,31 +592,58 @@ function initCatalogFilter() {
 
     const items = Array.from(list.children);
     const cardOf = (item) => item.firstElementChild;
-    let shown = 0;
-    items.forEach((item) => {
-      item.hidden = !cardMatchesFilters(cardOf(item), filters);
-      if (!item.hidden) shown += 1;
+    const matching = items
+      .filter((item) => cardMatchesFilters(cardOf(item), filters))
+      .sort((a, b) => compareCards(filters.sort)(cardOf(a), cardOf(b)));
+    const excluded = items.filter((item) => !matching.includes(item));
+    list.replaceChildren(...matching, ...excluded);
+    matching.forEach((item, index) => {
+      item.hidden = index >= visibleCount;
     });
-    items
-      .slice()
-      .sort((a, b) => compareCards(filters.sort)(cardOf(a), cardOf(b)))
-      .forEach((item) => list.append(item));
-    status.textContent = `${translations[getLanguage()].foundModels}: ${shown}`;
-    emptyMessage.hidden = shown !== 0;
+    excluded.forEach((item) => {
+      item.hidden = true;
+    });
+    status.textContent = `${translations[getLanguage()].foundModels}: ${matching.length}`;
+    emptyMessage.hidden = matching.length !== 0;
+    if (moreButton) {
+      moreButton.hidden = matching.length <= visibleCount;
+      moreButton.textContent = translations[getLanguage()].showMore;
+    }
+  }
+
+  function resetVisibleCount() {
+    visibleCount = 6;
+    applyFilters();
   }
 
   if (!form.dataset.handlersBound) {
     form.dataset.handlersBound = "true";
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      applyFilters();
+      resetVisibleCount();
     });
-    form.addEventListener("change", applyFilters);
+    form.addEventListener("change", resetVisibleCount);
     form.addEventListener("reset", () => {
       setFieldError(form, "price", "", priceInputs);
-      setTimeout(applyFilters, 0);
+      setTimeout(resetVisibleCount, 0);
     });
   }
+  if (moreButton && !moreButton.dataset.handlerBound) {
+    moreButton.dataset.handlerBound = "true";
+    moreButton.addEventListener("click", () => {
+      visibleCount += 6;
+      applyFilters();
+    });
+  }
+  if (!form.dataset.favoriteHandlerBound) {
+    form.dataset.favoriteHandlerBound = "true";
+    document.addEventListener("favorites-changed", resetVisibleCount);
+    document.addEventListener("language-changed", () => {
+      updatePriceFilterLabel();
+      applyFilters();
+    });
+  }
+  updatePriceFilterLabel();
   applyFilters();
 }
 
@@ -514,9 +666,11 @@ function initFeedbackForm() {
   const status = document.getElementById("feedback-status");
   const keys = ["name", "email", "message"];
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.textContent = "";
+    delete status.dataset.contactSaved;
+    delete status.dataset.errorOriginal;
     const values = Object.fromEntries(keys.map((key) => [key, form.elements[key].value.trim()]));
     const errors = validateFeedback(values);
     keys.forEach((key) => setFieldError(form, key, errors[key] || "", [form.elements[key]]));
@@ -525,9 +679,22 @@ function initFeedbackForm() {
       form.elements[firstInvalid].focus();
       return;
     }
-    status.dataset.demoNotice = "true";
-    status.textContent = translations[getLanguage()].feedbackNotSent;
-    form.reset();
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      await apiRequest("/api/contact", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
+      status.dataset.contactSaved = "true";
+      status.textContent = translations[getLanguage()].contactSent;
+      form.reset();
+    } catch (error) {
+      status.dataset.errorOriginal = error.message;
+      status.textContent = translateText(error.message);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
   keys.forEach((key) => {
     form.elements[key].addEventListener("input", () => setFieldError(form, key, "", [form.elements[key]]));

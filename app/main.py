@@ -10,13 +10,13 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select, update
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import delete, inspect, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, engine
-from app.models import LoginSession, Order, OrderItem, Product, User
+from app.models import ContactRequest, LoginSession, Order, OrderItem, Product, User
 from app.seed_data import PRODUCTS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,9 +26,44 @@ MAX_PASSWORD_BYTES = 72
 SESSION_DAYS = int(os.getenv("SESSION_DAYS", "7"))
 
 
+def migrate_schema() -> None:
+    """Adds new nullable or defaulted columns without replacing existing data."""
+    additions = {
+        "users": {
+            "address": "VARCHAR(255)",
+            "phone": "VARCHAR(30)",
+        },
+        "orders": {
+            "status": "VARCHAR(20) NOT NULL DEFAULT 'new'",
+            "address": "VARCHAR(255)",
+            "phone": "VARCHAR(30)",
+        },
+        "order_items": {
+            "product_name": "TEXT",
+        },
+    }
+    with engine.begin() as connection:
+        for table, columns in additions.items():
+            existing = {column["name"] for column in inspect(connection).get_columns(table)}
+            for name, definition in columns.items():
+                if name not in existing:
+                    connection.exec_driver_sql(
+                        f"ALTER TABLE {table} ADD COLUMN {name} {definition}"
+                    )
+        connection.execute(
+            text(
+                "UPDATE order_items "
+                "SET product_name = (SELECT products.name FROM products "
+                "WHERE products.id = order_items.product_id) "
+                "WHERE product_name IS NULL"
+            )
+        )
+
+
 def init_db() -> None:
-    """Создаёт таблицы и заполняет каталог, если он пуст."""
+    """Создаёт таблицы, обновляет схему и заполняет пустой каталог."""
     Base.metadata.create_all(engine)
+    migrate_schema()
     with SessionLocal.begin() as db:
         if db.scalar(select(Product.id).limit(1)) is None:
             db.add_all(
@@ -108,14 +143,36 @@ class LoginData(BaseModel):
     email: str = Field(max_length=100)
     password: str = Field(max_length=MAX_PASSWORD_BYTES)
 
+    @field_validator("email", mode="before")
+    @classmethod
+    def strip_email(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
 
 class OrderItemData(BaseModel):
-    product_id: int
+    product_id: int = Field(ge=1)
     quantity: int = Field(ge=1, le=20)
 
 
 class OrderData(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     items: list[OrderItemData] = Field(min_length=1, max_length=50)
+    address: str = Field(min_length=8, max_length=255)
+    phone: str = Field(min_length=5, max_length=30)
+
+
+class ChangePasswordData(BaseModel):
+    current_password: str = Field(min_length=1, max_length=MAX_PASSWORD_BYTES)
+    new_password: str = Field(min_length=8, max_length=MAX_PASSWORD_BYTES)
+
+
+class ContactRequestData(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=2, max_length=50)
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=100)
+    message: str = Field(min_length=10, max_length=500)
 
 
 def create_session(db: Session, user_id: int) -> str:
@@ -142,6 +199,11 @@ def list_products(
     if brand:
         query = query.where(Product.brand == brand)
     return [model_dict(product) for product in db.scalars(query).all()]
+
+
+@app.get("/api/products/brands")
+def list_product_brands(db: Session = Depends(get_db)):
+    return db.scalars(select(Product.brand).distinct().order_by(Product.brand)).all()
 
 
 @app.get("/api/products/{product_id}")
@@ -187,20 +249,56 @@ def login(data: LoginData, db: Session = Depends(get_db)):
 
 @app.post("/api/logout")
 def logout(
-    authorization: str | None = Header(default=None),
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    login_session = db.get(LoginSession, authorization[7:])
-    if login_session is not None:
-        db.delete(login_session)
-        db.commit()
+    db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+    db.commit()
     return {"ok": True}
 
 
 @app.get("/api/me")
 def get_profile(user=Depends(get_current_user)):
-    return {"id": user.id, "name": user.name, "email": user.email}
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "address": user.address,
+        "phone": user.phone,
+    }
+
+
+@app.post("/api/me/password")
+def change_password(
+    data: ChangePasswordData,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if len(data.current_password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        raise HTTPException(status_code=401, detail="Неверная почта или пароль.")
+    if len(data.new_password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+        raise HTTPException(status_code=400, detail="Пароль слишком длинный: не больше 72 байт.")
+    if not bcrypt.checkpw(data.current_password.encode("utf-8"), user.password_hash.encode("ascii")):
+        raise HTTPException(status_code=401, detail="Неверная почта или пароль.")
+
+    user.password_hash = bcrypt.hashpw(
+        data.new_password.encode("utf-8"), bcrypt.gensalt()
+    ).decode("ascii")
+    db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+    db.commit()
+    return {"ok": True}
+
+
+@app.post("/api/contact", status_code=201)
+def create_contact_request(data: ContactRequestData, db: Session = Depends(get_db)):
+    request = ContactRequest(
+        name=data.name,
+        email=data.email.lower(),
+        message=data.message,
+    )
+    db.add(request)
+    db.commit()
+    return {"ok": True, "id": request.id}
 
 
 @app.get("/api/orders")
@@ -211,18 +309,24 @@ def list_orders(user=Depends(get_current_user), db: Session = Depends(get_db)):
     result = []
     for order in orders:
         items = db.execute(
-            select(Product.name, OrderItem.quantity, OrderItem.price)
-            .join(OrderItem, OrderItem.product_id == Product.id)
+            select(OrderItem.product_name, OrderItem.product_id, OrderItem.quantity, OrderItem.price)
             .where(OrderItem.order_id == order.id)
         ).all()
         result.append(
             {
                 "id": order.id,
                 "total": order.total,
+                "status": order.status,
+                "address": order.address,
+                "phone": order.phone,
                 "created_at": format_timestamp(order.created_at),
                 "items": [
-                    {"name": name, "quantity": quantity, "price": price}
-                    for name, quantity, price in items
+                    {
+                        "name": name or db.get(Product, product_id).name,
+                        "quantity": quantity,
+                        "price": price,
+                    }
+                    for name, product_id, quantity, price in items
                 ],
             }
         )
@@ -234,26 +338,58 @@ def create_order(data: OrderData, user=Depends(get_current_user), db: Session = 
     quantities: dict[int, int] = {}
     for item in data.items:
         quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
+    if any(quantity < 1 or quantity > 20 for quantity in quantities.values()):
+        raise HTTPException(status_code=422, detail="Количество одного товара должно быть от 1 до 20.")
 
     lines, total = [], 0
     for product_id, quantity in quantities.items():
         product = db.get(Product, product_id)
         if product is None:
             raise HTTPException(status_code=404, detail=f"Товар №{product_id} не найден.")
-        lines.append((product.id, quantity, product.price))
+        lines.append((product.id, product.name, quantity, product.price))
         total += quantity * product.price
 
-    order = Order(user_id=user.id, total=total)
+    user.address = data.address
+    user.phone = data.phone
+    order = Order(
+        user_id=user.id,
+        total=total,
+        status="new",
+        address=data.address,
+        phone=data.phone,
+    )
     db.add(order)
     db.flush()
     db.add_all(
         [
-            OrderItem(order_id=order.id, product_id=product_id, quantity=quantity, price=price)
-            for product_id, quantity, price in lines
+            OrderItem(
+                order_id=order.id,
+                product_id=product_id,
+                product_name=product_name,
+                quantity=quantity,
+                price=price,
+            )
+            for product_id, product_name, quantity, price in lines
         ]
     )
     db.commit()
     return {"id": order.id, "total": total}
+
+
+@app.post("/api/orders/{order_id}/cancel")
+def cancel_order(
+    order_id: int,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    order = db.scalar(select(Order).where(Order.id == order_id, Order.user_id == user.id))
+    if order is None:
+        raise HTTPException(status_code=404, detail="Заказ не найден.")
+    if order.status != "new":
+        raise HTTPException(status_code=409, detail="Отменить можно только новый заказ.")
+    order.status = "cancelled"
+    db.commit()
+    return {"id": order.id, "status": order.status}
 
 
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")

@@ -16,15 +16,25 @@ python -m uvicorn app.main:app --reload
 ## Что сделано
 - **ПР 1.** Страницы: главная, каталог, товар, корзина, контакты и профиль. Семантическая разметка, общий `public/style.css`, адаптивный макет.
 - **ПР 2.** `public/script.js`: фильтры и сортировка, проверка форм, курсы валют ЦБ РФ через `fetch`, перевод интерфейса и описаний товаров на русский, английский и польский языки. Выбранный язык определяет валюту: русский — RUB, английский — USD, польский — PLN. Если API курсов недоступен, используются примерные резервные курсы и показывается предупреждение.
-- **ПР 3.** Сервер, база данных, регистрация и вход, профиль с заказами (`app/main.py`, `public/app.js`).
+- **ПР 3.** Сервер, база данных, регистрация и вход, профиль с заказами (`app/main.py`, `public/app.js`). Добавлены смена пароля с отзывом сессий, выход со всех устройств, отправка заявок контактов, статусы и отмена новых заказов.
 - **ПР 4.** Docker и конфигурация Vercel; для Vercel требуется внешняя PostgreSQL-база.
+- Каталог поддерживает избранное, фильтр брендов, валютные пороги цены и поэтапную загрузку карточек. Корзина очищается после выхода и оформления заказа.
+- `tasks/javascript-assignments.js` содержит функции объединения и проверки позиций заказа, а также фильтрации и сортировки телефонов.
+
+## Проверки
+```bash
+python -m unittest discover -s tests -p "test_*.py"
+node --test tests/javascript-assignments.test.js
+```
+API-тесты запускают временный сервер с отдельной базой данных и проверяют миграцию существующей схемы. Для JavaScript-тестов требуется установленный Node.js.
 
 ## Структура базы данных (SQLite локально, PostgreSQL на Vercel)
-**users**: `id` INTEGER PK; `name` TEXT; `email` TEXT UNIQUE; `password_hash` TEXT (bcrypt); `created_at` TEXT.
+**users**: `id` INTEGER PK; `name` TEXT; `email` TEXT UNIQUE; `password_hash` TEXT (bcrypt); `address`, `phone` (необязательные); `created_at` TEXT.
 **products**: `id` INTEGER PK; `name`, `brand`, `description`, `image` TEXT; `diagonal` REAL; `ram`, `memory`, `battery`, `price` INTEGER (`price > 0`). В каталоге 16 записей.
 **sessions**: `token` TEXT PK; `user_id` INTEGER FK → users.id; `created_at` TEXT.
-**orders**: `id` INTEGER PK; `user_id` INTEGER FK → users.id; `total` INTEGER; `created_at` TEXT.
-**order_items**: `id` INTEGER PK; `order_id` FK → orders.id; `product_id` FK → products.id; `quantity` INTEGER (`> 0`); `price` INTEGER (цена на момент заказа).
+**orders**: `id` INTEGER PK; `user_id` INTEGER FK → users.id; `total` INTEGER; `status` TEXT; `address`, `phone`; `created_at` TEXT.
+**order_items**: `id` INTEGER PK; `order_id` FK → orders.id; `product_id` FK → products.id; `product_name` TEXT (название на момент заказа); `quantity` INTEGER (`> 0`); `price` INTEGER (цена на момент заказа).
+**contact_requests**: `id` INTEGER PK; `name`, `email`, `message` TEXT; `created_at` TEXT.
 
 Связи: пользователь — много заказов; заказ — много позиций; позиция ссылается на товар; сессии принадлежат пользователю.
 
@@ -32,15 +42,19 @@ python -m uvicorn app.main:app --reload
 | Метод и путь | Назначение | Доступ |
 |---|---|---|
 | GET `/api/products` | список товаров (`?brand=`, `?limit=`) | все |
-| GET `/api/products/{id}` | один товар, 404 если нет | все |
+| GET `/api/products/brands` | список брендов каталога | все |
+| GET `/api/products/{product_id}` | один товар, 404 если нет | все |
 | POST `/api/register` | регистрация, возвращает токен | все |
 | POST `/api/login` | вход, возвращает токен | все |
-| POST `/api/logout` | выход, удаляет сессию | вошедшие |
+| POST `/api/logout` | выход со всех устройств, отзывает сессии | вошедшие |
 | GET `/api/me` | данные профиля | вошедшие |
+| POST `/api/me/password` | сменить пароль и отозвать сессии | вошедшие |
+| POST `/api/contact` | сохранить заявку обратной связи | все |
 | GET `/api/orders` | мои заказы | вошедшие |
-| POST `/api/orders` | создать заказ | вошедшие |
+| POST `/api/orders` | создать заказ с адресом и телефоном | вошедшие |
+| POST `/api/orders/{order_id}/cancel` | отменить свой новый заказ | вошедшие |
 
-Токен передаётся в заголовке `Authorization: Bearer <токен>`. Права проверяются на сервере; сумма заказа считается по ценам из базы, а не по данным браузера.
+Токен передаётся в заголовке `Authorization: Bearer <токен>`. Права проверяются на сервере; сумма заказа рассчитывается по ценам из базы, а не по данным браузера. Новые поля добавляются при запуске приложения, поэтому существующие базы обновляются без удаления таблиц и данных.
 
 ## Настройки (переменные окружения)
 | Переменная | Значение по умолчанию | Назначение |

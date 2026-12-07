@@ -348,6 +348,53 @@ main {
   transform: translateY(0);
 }
 
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.checkout-form,
+.password-form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.password-form {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.password-form h3 {
+  margin: 0;
+}
+
+.favorites-only {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.favorites-only input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#catalog-more,
+#orders-more {
+  margin-top: 16px;
+}
+
+#auth-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+}
+
 .btn.ghost {
   background: #fff;
   color: var(--accent);
@@ -397,6 +444,8 @@ main {
 
 .filters > label,
 .feedback > label,
+.checkout-form > label,
+.password-form > label,
 .modal-box > label,
 .cart-item label {
   display: grid;
@@ -539,6 +588,11 @@ input[type="checkbox"] {
   padding: 8px 6px;
   font-size: 0.9rem;
   white-space: nowrap;
+}
+
+.card .actions .favorite-button {
+  grid-column: 1 / -1;
+  white-space: normal;
 }
 
 .price {

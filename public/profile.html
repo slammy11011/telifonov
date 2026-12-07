@@ -17,8 +17,12 @@
 <main>
 <h1>Профиль</h1>
 <p id="profile-status" role="status"></p>
-<section id="profile-info" aria-labelledby="info-title" hidden><h2 id="info-title">Мои данные</h2><dl class="specs"><dt>Имя</dt><dd id="profile-name"></dd><dt>Почта</dt><dd id="profile-email"></dd></dl></section>
-<section id="profile-orders" aria-labelledby="orders-title" hidden><h2 id="orders-title">Мои заказы</h2><p id="orders-empty" hidden>Заказов пока нет. <a href="catalog.html">Выбрать телефон</a></p><ul class="orders" id="orders-list"></ul></section>
+<section id="profile-info" aria-labelledby="info-title" hidden><h2 id="info-title">Мои данные</h2><dl class="specs"><dt>Имя</dt><dd id="profile-name"></dd><dt>Почта</dt><dd id="profile-email"></dd><dt>Адрес</dt><dd id="profile-address"></dd><dt>Телефон</dt><dd id="profile-phone"></dd></dl>
+<form class="password-form" id="change-password-form" novalidate><h3>Смена пароля</h3>
+<label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password"></label>
+<label>Новый пароль (не меньше 8 символов)<input type="password" name="new_password" autocomplete="new-password"></label>
+<button class="btn ghost" type="submit">Изменить пароль</button><p id="password-status" role="status"></p></form></section>
+<section id="profile-orders" aria-labelledby="orders-title" hidden><h2 id="orders-title">Мои заказы</h2><p id="orders-empty" hidden>Заказов пока нет. <a href="catalog.html">Выбрать телефон</a></p><ul class="orders" id="orders-list"></ul><button class="btn ghost" id="orders-more" type="button" hidden>Показать ещё</button></section>
 </main>
 <footer class="site-footer"><p>© 2026 Телифон. Учебный проект, цены ориентировочные.</p></footer>
 <div class="modal" id="login" role="dialog" aria-labelledby="login-title">
