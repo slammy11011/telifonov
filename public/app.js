@@ -3,6 +3,10 @@
 const TOKEN_KEY = "token";
 const CART_KEY = "cart";
 const MAX_QUANTITY = 20;
+const PROFILE_ORDER_PAGE_SIZE = 5;
+let catalogProducts = [];
+let profileOrders = [];
+let visibleOrderCount = PROFILE_ORDER_PAGE_SIZE;
 
 /* ---------- Общие функции ---------- */
 
@@ -33,6 +37,17 @@ function clearToken() {
   } catch (error) {
     /* ничего не делаем */
   }
+}
+
+function clearCart() {
+  try {
+    localStorage.removeItem(CART_KEY);
+  } catch (error) {
+    showAuthStatus(translateText("Не удалось очистить корзину."));
+    return false;
+  }
+  document.dispatchEvent(new Event("cart-changed"));
+  return true;
 }
 
 async function apiRequest(path, options = {}) {
@@ -83,14 +98,30 @@ function updateAuthNav() {
   }
 }
 
+function showAuthStatus(message) {
+  let status = document.getElementById("auth-status");
+  if (!status) {
+    status = document.createElement("p");
+    status.id = "auth-status";
+    status.setAttribute("role", "status");
+    document.querySelector(".site-header")?.append(status);
+  }
+  if (status) status.textContent = message;
+}
+
 async function logout() {
   try {
     await apiRequest("/api/logout", { method: "POST" });
   } catch (error) {
-    /* токен всё равно удаляем на стороне браузера */
+    if (error.status !== 401) {
+      showAuthStatus(translateText("Не удалось завершить все сессии. Попробуйте ещё раз."));
+      return;
+    }
   }
   clearToken();
+  clearCart();
   updateAuthNav();
+  showAuthStatus("");
   document.dispatchEvent(new Event("auth-changed"));
 }
 
@@ -145,7 +176,7 @@ function renderProductCard(product) {
 <h3>${name}</h3>
 <p>${description}</p>
 <p class="price">${formatRub(product.price)}</p>
-<div class="actions"><a class="btn ghost" href="product.html?id=${product.id}">${translateText("Подробнее")}</a><button class="btn" type="button" data-add>${translateText("В корзину")}</button></div>
+<div class="actions"><a class="btn ghost" href="product.html?id=${product.id}">${translateText("Подробнее")}</a><button class="btn" type="button" data-add>${translateText("В корзину")}</button><button class="btn ghost favorite-button" type="button" data-favorite aria-pressed="${isFavoriteProduct(product.id)}">${translateText(isFavoriteProduct(product.id) ? "Убрать из избранного" : "В избранное")}</button></div>
 </article></li>`;
 }
 
@@ -154,14 +185,42 @@ async function initProductList() {
   if (!list) return;
   const status = document.getElementById("catalog-status");
   status.textContent = translations[getLanguage()].loadingCatalog;
-  const query = list.dataset.limit ? `?limit=${list.dataset.limit}` : "";
   try {
-    const products = await apiRequest(`/api/products${query}`);
-    list.innerHTML = products.map(renderProductCard).join("");
+    const [products, brands] = await Promise.all([
+      apiRequest("/api/products?limit=100"),
+      apiRequest("/api/products/brands"),
+    ]);
+    catalogProducts = products;
+    const brandSelect = document.querySelector('#filter-form select[name="brand"]');
+    const selectedBrand = brandSelect.value;
+    brandSelect.innerHTML = `<option value="">${translateText("Все")}</option>${brands
+      .slice()
+      .sort((a, b) => a.localeCompare(b, "ru"))
+      .map((brand) => `<option value="${escapeHtml(brand)}">${escapeHtml(brand)}</option>`)
+      .join("")}`;
+    if (brands.includes(selectedBrand)) brandSelect.value = selectedBrand;
+    list.innerHTML = catalogProducts.map(renderProductCard).join("");
     initCatalogFilter();
+    initFavoriteButtons();
+    status.textContent = "";
   } catch (error) {
     status.textContent = formatMessage("catalogError", { error: translateText(error.message) });
   }
+}
+
+function initFavoriteButtons() {
+  const list = document.querySelector(".cards");
+  if (!list || list.dataset.favoriteHandlerBound) return;
+  list.dataset.favoriteHandlerBound = "true";
+  list.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("[data-favorite]");
+    const card = button?.closest("[data-id]");
+    if (!button || !card?.dataset.id) return;
+    const favorite = toggleFavoriteProduct(card.dataset.id);
+    button.setAttribute("aria-pressed", String(favorite));
+    button.textContent = translateText(favorite ? "Убрать из избранного" : "В избранное");
+  });
 }
 
 /* ---------- Страница товара ---------- */
@@ -171,7 +230,15 @@ async function initProductPage() {
   if (!article) return;
   const status = document.getElementById("product-status");
   const title = document.getElementById("product-title");
-  const id = Number(new URLSearchParams(location.search).get("id")) || 1;
+  const addButton = article.querySelector("[data-add]");
+  const rawId = new URLSearchParams(location.search).get("id");
+  if (!rawId || !/^[1-9]\d*$/.test(rawId)) {
+    title.textContent = translations[getLanguage()].productNotFound;
+    status.textContent = "";
+    addButton.disabled = true;
+    return;
+  }
+  const id = Number(rawId);
   try {
     const product = await apiRequest(`/api/products/${id}`);
     const specs = [
@@ -197,9 +264,11 @@ async function initProductPage() {
     const price = document.getElementById("price-output");
     price.dataset.priceRub = product.price;
     price.textContent = formatRub(product.price);
+    addButton.disabled = false;
   } catch (error) {
-    title.textContent = translateText("Товар не найден");
+    title.textContent = translations[getLanguage()].productNotFound;
     status.textContent = translateText(error.message);
+    addButton.disabled = true;
   }
 }
 
@@ -208,7 +277,7 @@ async function initProductPage() {
 function readCart() {
   try {
     const cart = JSON.parse(localStorage.getItem(CART_KEY));
-    return cart && typeof cart === "object" ? cart : {};
+    return cart && typeof cart === "object" && !Array.isArray(cart) ? cart : {};
   } catch (error) {
     return {};
   }
@@ -216,14 +285,15 @@ function readCart() {
 
 function writeCart(cart) {
   try {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    const value = JSON.stringify(cart);
+    if (localStorage.getItem(CART_KEY) !== value) localStorage.setItem(CART_KEY, value);
   } catch (error) {
-    /* корзина живёт до перезагрузки страницы */
+    showAuthStatus(translateText("Не удалось сохранить корзину."));
   }
 }
 
 function countCartItems(cart) {
-  return Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+  return Object.values(cart).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
 }
 
 function initCartCounter() {
@@ -237,24 +307,37 @@ function initCartCounter() {
   }
 
   document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
     const button = event.target.closest("[data-add]");
-    if (!button) return;
-    const id = button.closest("[data-id]").dataset.id;
+    const card = button?.closest("[data-id]");
+    if (!button || !card?.dataset.id || button.disabled) return;
+    const id = card.dataset.id;
     const cart = readCart();
-    cart[id] = Math.min((cart[id] || 0) + 1, MAX_QUANTITY);
+    const quantity = Number(cart[id]) || 0;
+    if (quantity >= MAX_QUANTITY) {
+      button.textContent = translations[getLanguage()].quantityLimit;
+      setTimeout(() => {
+        button.textContent = translateText("В корзину");
+      }, 1800);
+      return;
+    }
+    cart[id] = quantity + 1;
     writeCart(cart);
     renderBadge();
     button.textContent = translateText("Добавлено");
     setTimeout(() => (button.textContent = translateText("В корзину")), 1500);
   });
   document.addEventListener("cart-changed", renderBadge);
+  window.addEventListener("storage", (event) => {
+    if (event.key === CART_KEY || event.key === null) renderBadge();
+  });
   renderBadge();
 }
 
 function renderCartRow(product, quantity) {
   const name = escapeHtml(product.name);
   return `<li class="cart-item" data-id="${product.id}" data-price="${product.price}"><img src="images/${escapeHtml(product.image)}" alt="${name}" width="80" height="80"><div><h2>${name}</h2><p>${formatMessage("perItem", { price: formatRub(product.price) })}</p>
-<label>${translateText("Количество")}<input type="number" value="${quantity}" min="1" max="${MAX_QUANTITY}"></label></div><p class="price item-sum"></p><button class="btn ghost" type="button" data-remove>${translateText("Убрать")}</button></li>`;
+<label>${translateText("Количество")}<input type="number" value="${escapeHtml(String(quantity))}" min="1" max="${MAX_QUANTITY}" aria-describedby="quantity-error-${product.id}"></label><p class="error" id="quantity-error-${product.id}" data-quantity-error></p></div><p class="price item-sum"></p><button class="btn ghost" type="button" data-remove>${translateText("Убрать")}</button></li>`;
 }
 
 async function initCartPage() {
@@ -264,6 +347,8 @@ async function initCartPage() {
   const orderStatus = document.getElementById("order-status");
   const orderButton = document.getElementById("order-button");
   const emptyItem = document.getElementById("cart-empty");
+  const checkoutForm = document.getElementById("checkout-form");
+  let checkoutDetailsLoaded = false;
 
   function showOrderPrompt() {
     orderStatus.dataset.loginPrompt = "true";
@@ -290,21 +375,53 @@ async function initCartPage() {
   function recalculateCart() {
     const cart = {};
     let total = 0;
+    let invalidQuantity = false;
     const rows = list.querySelectorAll(".cart-item");
     rows.forEach((row) => {
       const input = row.querySelector("input[type=number]");
-      const quantity = Math.min(MAX_QUANTITY, Math.max(1, parseInt(input.value, 10) || 1));
+      const quantity = Number(input.value);
+      const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY;
+      const error = row.querySelector("[data-quantity-error]");
+      error.textContent = valid ? "" : translations[getLanguage()].quantityInvalid;
+      input.setAttribute("aria-invalid", String(!valid));
+      if (!valid) {
+        invalidQuantity = true;
+        row.querySelector(".item-sum").textContent = "";
+        return;
+      }
       cart[row.dataset.id] = quantity;
       const sum = Number(row.dataset.price) * quantity;
       row.querySelector(".item-sum").textContent = formatRub(sum);
       total += sum;
     });
-    writeCart(cart);
+    if (rows.length === 0) {
+      clearCart();
+    } else if (!invalidQuantity) {
+      writeCart(cart);
+    }
     document.dispatchEvent(new Event("cart-changed"));
     document.getElementById("cart-total").textContent = formatRub(total);
     document.getElementById("cart-items").textContent = countCartItems(cart);
     emptyItem.hidden = rows.length !== 0;
-    orderButton.disabled = rows.length === 0;
+    orderButton.disabled = rows.length === 0 || invalidQuantity;
+  }
+
+  async function loadCheckoutDetails() {
+    if (checkoutDetailsLoaded || !getToken()) return;
+    checkoutDetailsLoaded = true;
+    try {
+      const user = await apiRequest("/api/me");
+      if (!checkoutForm.elements.address.value) checkoutForm.elements.address.value = user.address || "";
+      if (!checkoutForm.elements.phone.value) checkoutForm.elements.phone.value = user.phone || "";
+    } catch (error) {
+      if (error.status === 401) {
+        clearToken();
+        clearCart();
+        updateAuthNav();
+      } else {
+        status.textContent = translateText(error.message);
+      }
+    }
   }
 
   async function loadCart() {
@@ -318,6 +435,7 @@ async function initCartPage() {
         .forEach((product) => list.insertAdjacentHTML("beforeend", renderCartRow(product, cart[product.id])));
       status.textContent = "";
       recalculateCart();
+      await loadCheckoutDetails();
     } catch (error) {
       status.textContent = translateText(error.message);
       orderButton.disabled = true;
@@ -330,15 +448,45 @@ async function initCartPage() {
       showOrderPrompt();
       return;
     }
-    const items = Array.from(list.querySelectorAll(".cart-item")).map((row) => ({
+    const address = checkoutForm.elements.address.value.trim();
+    const phone = checkoutForm.elements.phone.value.trim();
+    setFieldError(
+      checkoutForm,
+      "address",
+      address.length < 8 ? "Введите адрес доставки." : "",
+      [checkoutForm.elements.address]
+    );
+    setFieldError(
+      checkoutForm,
+      "phone",
+      phone.length < 5 ? "Введите номер телефона." : "",
+      [checkoutForm.elements.phone]
+    );
+    if (address.length < 8 || phone.length < 5) {
+      checkoutForm.elements[address.length < 8 ? "address" : "phone"].focus();
+      return;
+    }
+    const rows = Array.from(list.querySelectorAll(".cart-item"));
+    const items = rows.map((row) => ({
       product_id: Number(row.dataset.id),
       quantity: Number(row.querySelector("input[type=number]").value),
     }));
+    const invalidRow = rows.find((row, index) => {
+      const quantity = items[index].quantity;
+      return !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY;
+    });
+    if (invalidRow) {
+      invalidRow.querySelector("input[type=number]").focus();
+      recalculateCart();
+      return;
+    }
     orderButton.disabled = true;
     try {
-      const order = await apiRequest("/api/orders", { method: "POST", body: JSON.stringify({ items }) });
-      writeCart({});
-      document.dispatchEvent(new Event("cart-changed"));
+      const order = await apiRequest("/api/orders", {
+        method: "POST",
+        body: JSON.stringify({ items, address, phone }),
+      });
+      clearCart();
       await loadCart();
       showOrderConfirmation(order.id, order.total);
     } catch (error) {
@@ -356,12 +504,22 @@ async function initCartPage() {
       if (event.target.matches("input[type=number]")) recalculateCart();
     });
     list.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
       const button = event.target.closest("[data-remove]");
       if (!button) return;
       button.closest(".cart-item").remove();
       recalculateCart();
     });
-    orderButton.addEventListener("click", placeOrder);
+    checkoutForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      placeOrder();
+    });
+  }
+  if (!list.dataset.storageHandlerBound) {
+    list.dataset.storageHandlerBound = "true";
+    window.addEventListener("storage", (event) => {
+      if (event.key === CART_KEY || event.key === null) loadCart();
+    });
   }
   loadCart();
 }
@@ -372,7 +530,69 @@ function renderOrder(order) {
   const lines = order.items
     .map((item) => `<li>${escapeHtml(item.name)}: ${item.quantity} × ${formatRub(item.price)}</li>`)
     .join("");
-  return `<li class="order"><h3>${formatMessage("orderHeading", { id: order.id, date: formatDate(order.created_at) })}</h3><ul>${lines}</ul><p class="price">${formatRub(order.total)}</p></li>`;
+  const orderStatus =
+    order.status === "new"
+      ? translations[getLanguage()].orderStatusNew
+      : order.status === "cancelled"
+        ? translations[getLanguage()].orderStatusCancelled
+        : escapeHtml(order.status);
+  const cancelButton =
+    order.status === "new"
+      ? `<button class="btn ghost" type="button" data-cancel-order="${order.id}">${translations[getLanguage()].cancelOrder}</button>`
+      : "";
+  const address = order.address
+    ? `<p>${translateText("Адрес")}: ${escapeHtml(order.address)}</p>`
+    : "";
+  const phone = order.phone
+    ? `<p>${translateText("Телефон")}: ${escapeHtml(order.phone)}</p>`
+    : "";
+  return `<li class="order"><h3>${formatMessage("orderHeading", { id: order.id, date: formatDate(order.created_at) })}</h3><p>${translateText("Статус")}: ${orderStatus}</p>${address}${phone}<ul>${lines}</ul><p class="price">${formatRub(order.total)}</p>${cancelButton}</li>`;
+}
+
+function renderProfileOrders() {
+  const list = document.getElementById("orders-list");
+  if (!list) return;
+  list.innerHTML = profileOrders.slice(0, visibleOrderCount).map(renderOrder).join("");
+  const moreButton = document.getElementById("orders-more");
+  if (moreButton) {
+    moreButton.hidden = profileOrders.length <= visibleOrderCount;
+    moreButton.textContent = translations[getLanguage()].showMore;
+  }
+}
+
+function initProfileActions() {
+  const list = document.getElementById("orders-list");
+  const moreButton = document.getElementById("orders-more");
+  if (!list) return;
+  if (!list.dataset.handlersBound) {
+    list.dataset.handlersBound = "true";
+    list.addEventListener("click", async (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("[data-cancel-order]");
+      if (!button) return;
+      const orderId = Number(button.dataset.cancelOrder);
+      button.disabled = true;
+      const status = document.getElementById("profile-status");
+      try {
+        const result = await apiRequest(`/api/orders/${orderId}/cancel`, { method: "POST" });
+        profileOrders = profileOrders.map((order) =>
+          order.id === result.id ? { ...order, status: result.status } : order
+        );
+        renderProfileOrders();
+        status.textContent = translations[getLanguage()].orderCanceled;
+      } catch (error) {
+        status.textContent = translateText(error.message);
+        button.disabled = false;
+      }
+    });
+  }
+  if (moreButton && !moreButton.dataset.handlerBound) {
+    moreButton.dataset.handlerBound = "true";
+    moreButton.addEventListener("click", () => {
+      visibleOrderCount += PROFILE_ORDER_PAGE_SIZE;
+      renderProfileOrders();
+    });
+  }
 }
 
 function showProfilePrompt(status) {
@@ -388,6 +608,7 @@ async function initProfilePage() {
   if (!status) return;
   const info = document.getElementById("profile-info");
   const ordersBox = document.getElementById("profile-orders");
+  initProfileActions();
   info.hidden = true;
   ordersBox.hidden = true;
   if (!getToken()) {
@@ -399,7 +620,11 @@ async function initProfilePage() {
     const [user, orders] = await Promise.all([apiRequest("/api/me"), apiRequest("/api/orders")]);
     document.getElementById("profile-name").textContent = user.name;
     document.getElementById("profile-email").textContent = user.email;
-    document.getElementById("orders-list").innerHTML = orders.map(renderOrder).join("");
+    document.getElementById("profile-address").textContent = user.address || "—";
+    document.getElementById("profile-phone").textContent = user.phone || "—";
+    profileOrders = orders;
+    visibleOrderCount = PROFILE_ORDER_PAGE_SIZE;
+    renderProfileOrders();
     document.getElementById("orders-empty").hidden = orders.length !== 0;
     status.textContent = "";
     info.hidden = false;
@@ -407,12 +632,53 @@ async function initProfilePage() {
   } catch (error) {
     if (error.status === 401) {
       clearToken();
+      clearCart();
       updateAuthNav();
       showProfilePrompt(status);
     } else {
       status.textContent = translateText(error.message);
     }
   }
+}
+
+function initPasswordForm() {
+  const form = document.getElementById("change-password-form");
+  if (!form || form.dataset.handlersBound) return;
+  form.dataset.handlersBound = "true";
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = document.getElementById("profile-status");
+    const currentPassword = form.elements.current_password.value;
+    const newPassword = form.elements.new_password.value;
+    if (!currentPassword || newPassword.length < 8) {
+      status.textContent = translateText(
+        !currentPassword ? "Введите текущий пароль." : "Пароль: не меньше 8 символов."
+      );
+      return;
+    }
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      await apiRequest("/api/me/password", {
+        method: "POST",
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+      clearToken();
+      clearCart();
+      updateAuthNav();
+      document.getElementById("profile-info").hidden = true;
+      document.getElementById("profile-orders").hidden = true;
+      status.textContent = translations[getLanguage()].passwordChanged;
+      form.reset();
+    } catch (error) {
+      status.textContent = translateText(error.message);
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
 }
 
 updateAuthNav();
@@ -423,6 +689,7 @@ initProductList();
 initProductPage();
 initCartPage();
 initProfilePage();
+initPasswordForm();
 document.addEventListener("auth-changed", initProfilePage);
 document.addEventListener("language-changed", () => {
   updateAuthNav();

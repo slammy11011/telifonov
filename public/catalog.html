@@ -20,19 +20,20 @@
 <form class="filters" id="filter-form" aria-label="Фильтры" novalidate>
 <h2>Подбор</h2>
 <label>Поиск по названию<input type="search" name="q" placeholder=" "></label>
-<label>Производитель<select name="brand"><option value="">Все</option><option value="Apple">Apple</option><option value="Google">Google</option><option value="Honor">Honor</option><option value="Infinix">Infinix</option><option value="Motorola">Motorola</option><option value="Nothing">Nothing</option><option value="Realme">Realme</option><option value="Samsung">Samsung</option><option value="Tecno">Tecno</option><option value="Xiaomi">Xiaomi</option></select></label>
-<fieldset><legend>Цена, ₽</legend><div class="range"><input type="number" name="min" min="0" placeholder="от" aria-label="Цена от" aria-describedby="err-price"><input type="number" name="max" min="0" placeholder="до" aria-label="Цена до" aria-describedby="err-price"></div><p class="error" id="err-price" data-error-for="price"></p></fieldset>
+<label>Производитель<select name="brand"><option value="">Все</option></select></label>
+<fieldset><legend id="price-filter-label">Цена, ₽</legend><div class="range"><input type="number" name="min" min="0" placeholder="от" aria-label="Цена от" aria-describedby="err-price"><input type="number" name="max" min="0" placeholder="до" aria-label="Цена до" aria-describedby="err-price"></div><p class="error" id="err-price" data-error-for="price"></p></fieldset>
 <fieldset><legend>Память</legend><label><input type="checkbox" name="mem" value="128">128 ГБ</label><label><input type="checkbox" name="mem" value="256">256 ГБ</label></fieldset>
 <fieldset><legend>Оперативная память</legend><label><input type="checkbox" name="ram" value="6">6 ГБ</label><label><input type="checkbox" name="ram" value="8">8 ГБ</label><label><input type="checkbox" name="ram" value="12">12 ГБ</label></fieldset>
 <label>Диагональ экрана<select name="diag"><option value="">Любая</option><option value="s">до 6,3″</option><option value="m">6,3–6,7″</option><option value="l">более 6,7″</option></select></label>
 <label>Сортировка<select name="sort"><option value="price-asc">Сначала дешёвые</option><option value="price-desc">Сначала дорогие</option><option value="name">По названию</option></select></label>
+<label class="favorites-only"><input type="checkbox" name="favoritesOnly">Только избранное</label>
 <button class="btn" type="submit">Показать</button>
 <button class="btn ghost" type="reset">Сбросить</button>
 </form>
 <section aria-labelledby="all-title"><h2 id="all-title">Все модели</h2>
 <p class="status" id="catalog-status" role="status"></p>
 <p class="empty" id="empty-message" hidden>По таким условиям ничего не найдено. Измените фильтры или сбросьте их.</p>
-<ul class="cards"></ul></section>
+<ul class="cards"></ul><button class="btn ghost" id="catalog-more" type="button" hidden>Показать ещё</button></section>
 </div>
 </main>
 <footer class="site-footer"><p>© 2026 Телифон. Учебный проект, цены ориентировочные.</p></footer>

@@ -18,7 +18,13 @@
 <h1>Корзина</h1>
 <p id="cart-status" role="status"></p>
 <div class="layout cartbox"><ul class="cart"><li class="empty" id="cart-empty" hidden>Корзина пуста. <a href="catalog.html">Выбрать телефон в каталоге</a></li></ul>
-<aside class="summary" aria-labelledby="sum-title"><h2 id="sum-title">Итого</h2><p>Товаров: <span id="cart-items">0</span></p><p class="price" id="cart-total">0 ₽</p><button class="btn" type="button" id="order-button">Оформить заказ</button><p id="order-status" role="status"></p></aside></div>
+<aside class="summary" aria-labelledby="sum-title"><h2 id="sum-title">Итого</h2><p>Товаров: <span id="cart-items">0</span></p><p class="price" id="cart-total">0 ₽</p>
+<form id="checkout-form" class="checkout-form" novalidate>
+<label>Адрес доставки<input type="text" name="address" autocomplete="street-address" minlength="8" maxlength="255" required aria-describedby="err-address"></label><p class="error" id="err-address" data-error-for="address"></p>
+<label>Телефон<input type="tel" name="phone" autocomplete="tel" minlength="5" maxlength="30" required aria-describedby="err-phone"></label><p class="error" id="err-phone" data-error-for="phone"></p>
+<button class="btn" type="submit" id="order-button">Оформить заказ</button>
+<p id="order-status" role="status"></p>
+</form></aside></div>
 </main>
 <footer class="site-footer"><p>© 2026 Телифон. Учебный проект, цены ориентировочные.</p></footer>
 <div class="modal" id="login" role="dialog" aria-labelledby="login-title">
