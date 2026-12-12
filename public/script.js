@@ -13,7 +13,7 @@ let currencyRates = { RUB: 1, USD: 90, EUR: 100, PLN: 22 };
 const translations = {
   ru: {
     home: "Главная", catalog: "Каталог", product: "Товар", cart: "Корзина",
-    contacts: "Контакты", profile: "Профиль", login: "Войти", logout: "Выйти везде",
+    contacts: "Контакты", profile: "Профиль", login: "Войти", logout: "выйти",
     brand: "Телифон",
     register: "Регистрация", footer: "© 2026 Телифон. Учебный проект, цены ориентировочные.",
     loadingCatalog: "Загрузка каталога…", foundModels: "Найдено моделей",
